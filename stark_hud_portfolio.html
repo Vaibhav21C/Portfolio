@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stark HUD | Vaibhav Chourey - AI/ML Engineer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        mono: ['Share Tech Mono', 'monospace'],
+                    },
+                    colors: {
+                        stark: {
+                            gold: '#FFD700',
+                            red: '#B71C1C',
+                            brightRed: '#FF3333',
+                            blue: '#00E5FF',
+                            darkBlue: '#002F35',
+                            cyberBg: '#020B14',
+                            cyberPanel: '#041624'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- FontAwesome for futuristic HUD icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #020b14;
+            color: #00e5ff;
+            overflow-x: hidden;
+            font-family: 'Share Tech Mono', monospace;
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(0, 229, 255, 0.05) 0%, transparent 80%),
+                linear-gradient(rgba(0, 229, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 229, 255, 0.02) 1px, transparent 1px);
+            background-size: 100% 100%, 30px 30px, 30px 30px;
+        }
+
+        /* Tech scanlines */
+        body::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 9999;
+            background-size: 100% 4px, 6px 100%;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* Tech corners for panels */
+        .tech-panel {
+            position: relative;
+            background: rgba(4, 22, 36, 0.7);
+            border: 1px solid rgba(0, 229, 255, 0.3);
+            box-shadow: 0 0 15px rgba(0, 229, 255, 0.1), inset 0 0 15px rgba(0, 229, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .tech-panel::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid #00e5ff;
+            border-left: 2px solid #00e5ff;
+        }
+
+        .tech-panel::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid #00e5ff;
+            border-right: 2px solid #00e5ff;
+        }
+
+        .tech-panel-red {
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            background: rgba(36, 4, 4, 0.4);
+            box-shadow: 0 0 15px rgba(255, 51, 51, 0.1);
+        }
+
+        .tech-panel-red::before {
+            border-top-color: #ff3333;
+            border-left-color: #ff3333;
+        }
+
+        .tech-panel-red::after {
+            border-bottom-color: #ff3333;
+            border-right-color: #ff3333;
+        }
+
+        .tech-panel-gold {
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            background: rgba(36, 30, 4, 0.4);
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.1);
+        }
+
+        .tech-panel-gold::before {
+            border-top-color: #ffd700;
+            border-left-color: #ffd700;
+        }
+
+        .tech-panel-gold::after {
+            border-bottom-color: #ffd700;
+            border-right-color: #ffd700;
+        }
+
+        /* Tech diagonals clip-path */
+        .clip-diagonal {
+            clip-path: polygon(0 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%);
+        }
+
+        .clip-diagonal-reverse {
+            clip-path: polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 0 100%);
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #020b14;
+            border-left: 1px solid rgba(0, 229, 255, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00e5ff;
+            border-radius: 0px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffd700;
+        }
+
+        /* Glowing text elements */
+        .text-glow {
+            text-shadow: 0 0 8px rgba(0, 229, 255, 0.6);
+        }
+
+        /* Hologram Grid Spinners */
+        @keyframes spinClockwise {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes spinCounterClockwise {
+            0% {
+                transform: rotate(360deg);
+            }
+
+            100% {
+                transform: rotate(0deg);
+            }
+        }
+
+        .spin-cw {
+            animation: spinClockwise 12s linear infinite;
+        }
+
+        .spin-ccw {
+            animation: spinCounterClockwise 8s linear infinite;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen relative flex flex-col">
+
+    <!-- Audio System Init -->
+    <script>
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioContext();
+            }
+        }
+
+        function playBeep(frequency = 1200, duration = 0.08, type = 'sine', volume = 0.1) {
+            if (isMuted) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) { console.error(e); }
+        }
+
+        function playUplinkHum() {
+            if (isMuted) return;
+            initAudio();
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(60, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.2, audioCtx.currentTime + 0.1);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.8);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.8);
+            } catch (e) { console.error(e); }
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            const btn = document.getElementById('mute-btn');
+            if (isMuted) {
+                btn.innerHTML = '<i class="fas fa-volume-mute mr-2 text-stark-brightRed"></i>AUDIO OFF';
+            } else {
+                btn.innerHTML = '<i class="fas fa-volume-up mr-2 text-stark-blue"></i>AUDIO ON';
+                playBeep(880, 0.15);
+            }
+        }
+    </script>
+
+    <!-- Header Navigation -->
+    <header
+        class="border-b border-stark-blue/30 bg-stark-cyberBg/90 backdrop-blur z-50 p-4 sticky top-0 shadow-[0_4px_20px_rgba(0,229,255,0.1)]">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-4">
+                <div class="relative w-12 h-12 flex items-center justify-center">
+                    <div
+                        class="absolute w-full h-full border-2 border-dashed border-stark-blue rounded-full spin-cw opacity-80">
+                    </div>
+                    <div class="absolute w-8 h-8 border border-stark-gold rounded-full spin-ccw opacity-60"></div>
+                    <div class="w-4 h-4 bg-stark-blue rounded-full text-glow animate-pulse"></div>
+                </div>
+                <div>
+                    <h1
+                        class="font-orbitron text-2xl font-black text-stark-gold tracking-widest flex items-center gap-2">
+                        VAIBHAV<span class="text-white">HUD</span>
+                        <span
+                            class="text-xs font-mono px-2 py-0.5 border border-stark-blue text-stark-blue rounded uppercase animate-pulse">v2.1.0</span>
+                    </h1>
+                    <p class="text-xs text-stark-blue font-mono tracking-wider">SECURE LINK // AI/ML ENGINEERING
+                        PORTFOLIO</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 items-center justify-center">
+                <button onclick="toggleMute()" id="mute-btn"
+                    class="tech-panel py-1 px-3 text-xs flex items-center text-stark-blue hover:text-white transition cursor-pointer">
+                    <i class="fas fa-volume-up mr-2"></i>AUDIO ON
+                </button>
+                <a href="https://drive.google.com/drive/folders/1bIPfFKPi_XSNKFP-OP0TjOaTtmVlOM4B?usp=sharing"
+                    class="tech-panel py-1 px-3 text-xs flex items-center text-stark-gold hover:text-white transition cursor-pointer">
+                    <i class="fas fa-download mr-2"></i>DOWNLOAD CV
+                </a>
+                <div class="h-4 w-px bg-stark-blue/30 mx-2 hidden md:block"></div>
+                <div class="text-xs text-stark-gold font-mono flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-ping"></span>
+                    <span>SYSTEM ONLINE</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Scrolling Content -->
+    <main class="flex-grow max-w-5xl mx-auto w-full p-4 lg:p-6 flex flex-col gap-10">
+
+        <!-- SECTION 1: Top Dashboard (Identity & Reactor) -->
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+            <!-- Identity Panel -->
+            <div class="md:col-span-8 tech-panel p-6 relative overflow-hidden clip-diagonal flex flex-col gap-4">
+                <div class="absolute top-0 right-0 p-1 text-[9px] text-stark-blue/40 tracking-widest font-mono">
+                    DEV.CONFIG.v2.1</div>
+                <h2
+                    class="font-orbitron text-lg font-bold border-b border-stark-blue/20 pb-2 text-stark-gold flex items-center justify-between">
+                    <span><i class="fas fa-id-card mr-2 text-stark-blue"></i>IDENTITY ARCHIVE</span>
+                    <button onclick="openConfig()"
+                        class="text-xs text-stark-blue hover:text-stark-gold transition bg-stark-blue/10 px-2 py-1 rounded"><i
+                            class="fas fa-edit mr-1"></i>EDIT DB</button>
+                </h2>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-center mt-2">
+                    <div
+                        class="col-span-1 flex flex-col items-center justify-center border border-stark-blue/20 p-4 rounded relative bg-stark-cyberBg/80 group">
+                        <div
+                            class="w-24 h-24 rounded-full overflow-hidden border-2 border-stark-blue/60 relative flex items-center justify-center text-stark-blue group-hover:border-stark-gold transition bg-stark-cyberBg shadow-[0_0_15px_rgba(0,229,255,0.2)]">
+                            <i class="fas fa-user-astronaut text-5xl"></i>
+                        </div>
+                        <span
+                            class="text-[10px] font-mono text-stark-blue/80 mt-3 text-center text-green-400 font-bold tracking-widest border border-green-500/30 px-2 py-0.5 rounded bg-green-500/10">OPEN
+                            TO WORK</span>
+                    </div>
+
+                    <div class="col-span-2 flex flex-col justify-center">
+                        <p class="text-[10px] text-stark-blue/50 uppercase tracking-widest">Authorized Developer</p>
+                        <h3 id="profile-name" class="font-orbitron text-3xl font-black text-white tracking-wider mt-1">
+                            VAIBHAV CHOUREY</h3>
+                        <p id="profile-title" class="text-sm text-stark-gold font-mono uppercase tracking-widest mt-1">
+                            AI/ML ENGINEER</p>
+
+                        <div class="mt-4 grid grid-cols-2 gap-3 text-xs">
+                            <div class="border border-stark-blue/20 px-3 py-2 bg-stark-cyberBg/40 rounded">
+                                <span class="text-stark-blue/60 text-[10px]">BASE LOC:</span><br>
+                                <span id="profile-location" class="font-semibold text-white tracking-widest">GWALIOR,
+                                    INDIA</span>
+                            </div>
+                            <div
+                                class="border border-stark-blue/20 px-3 py-2 bg-stark-cyberBg/40 rounded flex flex-col justify-center gap-1">
+                                <a href="https://github.com/Vaibhav21C" target="_blank"
+                                    class="text-white hover:text-stark-gold transition flex justify-between"><span>GITHUB</span>
+                                    <i class="fab fa-github"></i></a>
+                                <a href="https://www.linkedin.com/in/vaibhav-chourey/" target="_blank"
+                                    class="text-white hover:text-stark-blue transition flex justify-between"><span>LINKEDIN</span>
+                                    <i class="fab fa-linkedin"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-t border-stark-blue/20 pt-4 mt-2">
+                    <p class="text-[10px] text-stark-blue/50 uppercase mb-2 font-orbitron tracking-widest">DEVELOPER
+                        DIRECTIVE</p>
+                    <p id="profile-bio" class="text-sm text-stark-blue/90 leading-relaxed font-mono">
+                        I am an AI/ML Engineer and Developer who bridges the gap between complex data models and
+                        scalable digital architecture. Specializing in Machine Learning pipelines, NLP architectures,
+                        and Full-Stack integrations. My objective is to engineer intelligent solutions that optimize
+                        performance, automate processes, and build the next generation of smart tech applications.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Arc Reactor -->
+            <div
+                class="md:col-span-4 tech-panel p-6 relative overflow-hidden flex flex-col items-center justify-center gap-4">
+                <div class="absolute top-0 right-0 p-1 text-[9px] text-stark-blue/40 font-mono">CORE INTEGRITY: 100%
+                </div>
+                <h2
+                    class="font-orbitron text-md font-bold text-stark-blue self-start tracking-wider w-full text-center border-b border-stark-blue/20 pb-2">
+                    <i class="fas fa-microchip mr-2 text-stark-blue animate-spin"></i>AI PROCESSING UNIT
+                </h2>
+
+                <div class="relative w-48 h-48 sm:w-60 sm:h-60 flex items-center justify-center cursor-crosshair my-2"
+                    id="reactor-container">
+                    <div
+                        class="absolute w-full h-full border-2 border-dashed border-stark-blue/20 rounded-full spin-cw">
+                    </div>
+                    <div class="absolute w-[85%] h-[85%] border-4 border-stark-blue/40 rounded-full spin-ccw"></div>
+                    <div class="absolute w-[70%] h-[70%] border border-stark-gold/40 rounded-full spin-cw"></div>
+
+                    <!-- Canvas size dynamic via CSS but fixed resolution -->
+                    <canvas id="reactor-canvas" width="240" height="240"
+                        class="relative z-10 rounded-full w-full h-full"></canvas>
+
+                    <div
+                        class="absolute w-10 h-10 rounded-full bg-cyan-100 border-4 border-stark-blue shadow-[0_0_25px_#00e5ff] z-20 flex items-center justify-center pointer-events-none">
+                        <div class="w-4 h-4 rounded-full bg-white shadow-inner animate-ping"></div>
+                    </div>
+                </div>
+                <p class="text-[10px] text-stark-blue/60 text-center uppercase tracking-widest font-mono">Targeting
+                    Sensor Active</p>
+            </div>
+        </div>
+
+        <!-- SECTION 2: J.A.R.V.I.S Uplink -->
+        <div
+            class="tech-panel p-5 relative overflow-hidden bg-gradient-to-r from-stark-cyberPanel to-stark-cyberBg border-l-4 border-l-stark-gold">
+            <div class="absolute top-0 right-0 p-1 text-[9px] text-stark-gold/40 font-mono">AI ASSISTANT LINK</div>
+            <div class="flex items-center gap-4">
+                <div class="relative w-16 h-16 flex-shrink-0 flex items-center justify-center">
+                    <div class="absolute w-full h-full border border-stark-gold/40 rounded-full spin-cw"></div>
+                    <div class="absolute w-12 h-12 border-2 border-dashed border-stark-blue rounded-full spin-ccw">
+                    </div>
+                    <div class="absolute w-6 h-6 bg-stark-gold/20 rounded-full flex items-center justify-center">
+                        <div class="w-3 h-3 bg-stark-gold rounded-full animate-pulse shadow-[0_0_10px_#ffd700]"></div>
+                    </div>
+                </div>
+                <div class="flex-grow">
+                    <p class="text-[11px] text-stark-gold uppercase tracking-widest font-bold">J.A.R.V.I.S. Audio Uplink
+                    </p>
+                    <div
+                        class="bg-stark-cyberBg/80 p-3 rounded border border-stark-blue/20 flex justify-between items-center mt-2">
+                        <p id="jarvis-speech-text" class="text-sm text-white italic font-mono">"Greetings. Developer
+                            profile loaded. Scroll down to review the complete career schematic and project
+                            architectures."</p>
+                        <button onclick="speakJarvisText()"
+                            class="ml-4 tech-panel py-1 px-3 text-stark-gold hover:text-white transition cursor-pointer flex-shrink-0"
+                            title="Synthesize Voice">
+                            <i class="fas fa-volume-high"></i> PLAY
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 3: System Allocation (Skills & Tech Stack) -->
+        <div class="flex flex-col gap-4">
+            <div class="flex items-center gap-4 border-b border-stark-blue/30 pb-2">
+                <i class="fas fa-layer-group text-2xl text-stark-blue"></i>
+                <h2 class="font-orbitron text-xl font-bold text-white tracking-widest">TECHNOLOGY STACK & ALLOCATION
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Sliders for interactive load -->
+                <div class="tech-panel tech-panel-red p-5 flex flex-col gap-4 col-span-1">
+                    <h3
+                        class="font-orbitron text-sm font-bold text-stark-brightRed tracking-wider border-b border-stark-brightRed/20 pb-2">
+                        <i class="fas fa-network-wired mr-2"></i>ROUTING POWER
+                    </h3>
+                    <div class="grid grid-cols-1 gap-5 text-xs font-mono mt-2">
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-stark-blue"><i class="fas fa-brain mr-1"></i>AI/ML MODELS</span>
+                                <span id="frontend-val" class="text-stark-gold font-bold">45%</span>
+                            </div>
+                            <input type="range" id="slider-frontend" min="0" max="100" value="45"
+                                class="w-full h-1.5 bg-stark-cyberBg rounded-lg appearance-none cursor-pointer accent-stark-blue shadow-[0_0_10px_#00e5ff]"
+                                oninput="routePower('frontend', this.value)">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-stark-brightRed"><i class="fas fa-server mr-1"></i>BACK-END
+                                    DATA</span>
+                                <span id="backend-val" class="text-stark-gold font-bold">35%</span>
+                            </div>
+                            <input type="range" id="slider-backend" min="0" max="100" value="35"
+                                class="w-full h-1.5 bg-stark-cyberBg rounded-lg appearance-none cursor-pointer accent-stark-brightRed shadow-[0_0_10px_#ff3333]"
+                                oninput="routePower('backend', this.value)">
+                        </div>
+                        <div>
+                            <div class="flex justify-between mb-2">
+                                <span class="text-emerald-400"><i class="fas fa-laptop-code mr-1"></i>FRONT-END
+                                    UI</span>
+                                <span id="db-val" class="text-stark-gold font-bold">20%</span>
+                            </div>
+                            <input type="range" id="slider-db" min="0" max="100" value="20"
+                                class="w-full h-1.5 bg-stark-cyberBg rounded-lg appearance-none cursor-pointer accent-emerald-400 shadow-[0_0_10px_#34d399]"
+                                oninput="routePower('db', this.value)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Static Skill Bars -->
+                <div class="col-span-1 lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="tech-panel p-4 flex flex-col justify-center gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-white font-bold font-mono"><i
+                                    class="fab fa-python mr-2 text-stark-blue text-lg"></i>Python / Pandas</span>
+                            <span class="text-stark-gold">95%</span>
+                        </div>
+                        <div
+                            class="w-full bg-stark-cyberBg h-2 rounded-full overflow-hidden border border-stark-blue/20">
+                            <div class="bg-stark-blue h-full shadow-[0_0_10px_#00e5ff]" style="width: 95%"></div>
+                        </div>
+                    </div>
+                    <div class="tech-panel p-4 flex flex-col justify-center gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-white font-bold font-mono"><i
+                                    class="fas fa-brain mr-2 text-stark-blue text-lg"></i>TensorFlow / PyTorch</span>
+                            <span class="text-stark-gold">88%</span>
+                        </div>
+                        <div
+                            class="w-full bg-stark-cyberBg h-2 rounded-full overflow-hidden border border-stark-blue/20">
+                            <div class="bg-stark-blue h-full shadow-[0_0_10px_#00e5ff]" style="width: 88%"></div>
+                        </div>
+                    </div>
+                    <div class="tech-panel p-4 flex flex-col justify-center gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-white font-bold font-mono"><i
+                                    class="fab fa-js mr-2 text-stark-blue text-lg"></i>JavaScript / React</span>
+                            <span class="text-stark-gold">85%</span>
+                        </div>
+                        <div
+                            class="w-full bg-stark-cyberBg h-2 rounded-full overflow-hidden border border-stark-blue/20">
+                            <div class="bg-stark-blue h-full shadow-[0_0_10px_#00e5ff]" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    <div class="tech-panel p-4 flex flex-col justify-center gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-white font-bold font-mono"><i
+                                    class="fas fa-database mr-2 text-stark-blue text-lg"></i>SQL / MongoDB</span>
+                            <span class="text-stark-gold">90%</span>
+                        </div>
+                        <div
+                            class="w-full bg-stark-cyberBg h-2 rounded-full overflow-hidden border border-stark-blue/20">
+                            <div class="bg-stark-blue h-full shadow-[0_0_10px_#00e5ff]" style="width: 90%"></div>
+                        </div>
+                    </div>
+                    <div class="tech-panel p-4 flex flex-col justify-center gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-white font-bold font-mono"><i
+                                    class="fab fa-aws mr-2 text-stark-blue text-lg"></i>AWS / Cloud Deployment</span>
+                            <span class="text-stark-gold">80%</span>
+                        </div>
+                        <div
+                            class="w-full bg-stark-cyberBg h-2 rounded-full overflow-hidden border border-stark-blue/20">
+                            <div class="bg-stark-blue h-full shadow-[0_0_10px_#00e5ff]" style="width: 80%"></div>
+                        </div>
+                    </div>
+                    <div class="tech-panel p-4 flex flex-col justify-center gap-2">
+                        <div class="flex justify-between items-center text-xs">
+                            <span class="text-white font-bold font-mono"><i
+                                    class="fas fa-code-branch mr-2 text-stark-blue text-lg"></i>Git / CI-CD /
+                                Docker</span>
+                            <span class="text-stark-gold">92%</span>
+                        </div>
+                        <div
+                            class="w-full bg-stark-cyberBg h-2 rounded-full overflow-hidden border border-stark-blue/20">
+                            <div class="bg-stark-blue h-full shadow-[0_0_10px_#00e5ff]" style="width: 92%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 4: Deployed Architectures (Projects) -->
+        <div class="flex flex-col gap-4 mt-6">
+            <div class="flex items-center gap-4 border-b border-stark-blue/30 pb-2">
+                <i class="fas fa-folder-open text-2xl text-stark-gold"></i>
+                <h2 class="font-orbitron text-xl font-bold text-white tracking-widest">DEPLOYED ARCHITECTURES</h2>
+                <span class="ml-auto text-xs font-mono text-stark-blue/50 hidden sm:block">PROJECTS GITHUB_SYNC</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Project 1 -->
+                <div
+                    class="tech-panel tech-panel-gold p-6 relative flex flex-col gap-3 group hover:shadow-[0_0_20px_rgba(255,215,0,0.2)] transition-all">
+                    <span class="absolute top-2 right-3 text-[10px] font-mono text-stark-gold/60">PROJ_01_AI</span>
+                    <h3 class="font-orbitron font-bold text-lg text-white flex items-center gap-2">
+                        <i class="fas fa-brain text-stark-gold"></i> Nexus-AI Language Model
+                    </h3>
+                    <p class="text-sm text-stark-blue/90 font-mono leading-relaxed flex-grow">
+                        Developed a generative LLM wrapper utilizing advanced Prompt Engineering and RAG
+                        (Retrieval-Augmented Generation) to allow querying of custom proprietary datasets. Implemented
+                        conversational memory and context retention.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mt-2 mb-4 text-[10px] font-bold font-mono">
+                        <span
+                            class="bg-stark-gold/10 text-stark-gold px-2 py-1 rounded border border-stark-gold/30">Python</span>
+                        <span
+                            class="bg-stark-gold/10 text-stark-gold px-2 py-1 rounded border border-stark-gold/30">LangChain</span>
+                        <span
+                            class="bg-stark-gold/10 text-stark-gold px-2 py-1 rounded border border-stark-gold/30">OpenAI
+                            API</span>
+                        <span
+                            class="bg-stark-gold/10 text-stark-gold px-2 py-1 rounded border border-stark-gold/30">React
+                            UI</span>
+                    </div>
+                    <div class="border-t border-stark-gold/30 pt-3 flex justify-between items-center text-xs font-mono">
+                        <a href="#" class="text-stark-blue hover:text-white transition flex items-center gap-1"><i
+                                class="fab fa-github"></i> SOURCE REPO</a>
+                        <a href="#" class="text-stark-gold hover:text-white transition flex items-center gap-1">INITIATE
+                            DEMO <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div
+                    class="tech-panel p-6 relative flex flex-col gap-3 group hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all">
+                    <span class="absolute top-2 right-3 text-[10px] font-mono text-stark-blue/60">PROJ_02_CV</span>
+                    <h3 class="font-orbitron font-bold text-lg text-white flex items-center gap-2">
+                        <i class="fas fa-eye text-stark-blue"></i> VisionGuard Tracker
+                    </h3>
+                    <p class="text-sm text-stark-blue/90 font-mono leading-relaxed flex-grow">
+                        A real-time Computer Vision system capable of multi-object tracking and anomaly detection. Used
+                        YOLO architectures optimized for edge-device processing to monitor live video feeds for security
+                        events.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mt-2 mb-4 text-[10px] font-bold font-mono">
+                        <span
+                            class="bg-stark-blue/10 text-stark-blue px-2 py-1 rounded border border-stark-blue/30">OpenCV</span>
+                        <span
+                            class="bg-stark-blue/10 text-stark-blue px-2 py-1 rounded border border-stark-blue/30">TensorFlow</span>
+                        <span
+                            class="bg-stark-blue/10 text-stark-blue px-2 py-1 rounded border border-stark-blue/30">YOLOv8</span>
+                    </div>
+                    <div class="border-t border-stark-blue/30 pt-3 flex justify-between items-center text-xs font-mono">
+                        <a href="#" class="text-stark-blue hover:text-white transition flex items-center gap-1"><i
+                                class="fab fa-github"></i> SOURCE REPO</a>
+                        <a href="#" class="text-stark-blue hover:text-white transition flex items-center gap-1">INITIATE
+                            DEMO <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div
+                    class="tech-panel p-6 relative flex flex-col gap-3 group hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] transition-all">
+                    <span class="absolute top-2 right-3 text-[10px] font-mono text-stark-blue/60">PROJ_03_DATA</span>
+                    <h3 class="font-orbitron font-bold text-lg text-white flex items-center gap-2">
+                        <i class="fas fa-chart-line text-stark-blue"></i> Predictive Market Engine
+                    </h3>
+                    <p class="text-sm text-stark-blue/90 font-mono leading-relaxed flex-grow">
+                        Time-series forecasting model utilizing Long Short-Term Memory (LSTM) networks to analyze and
+                        predict equity market trends based on historical data and real-time news sentiment analysis.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mt-2 mb-4 text-[10px] font-bold font-mono">
+                        <span
+                            class="bg-stark-blue/10 text-stark-blue px-2 py-1 rounded border border-stark-blue/30">Keras</span>
+                        <span
+                            class="bg-stark-blue/10 text-stark-blue px-2 py-1 rounded border border-stark-blue/30">Pandas</span>
+                        <span
+                            class="bg-stark-blue/10 text-stark-blue px-2 py-1 rounded border border-stark-blue/30">NLTK</span>
+                    </div>
+                    <div class="border-t border-stark-blue/30 pt-3 flex justify-between items-center text-xs font-mono">
+                        <a href="#" class="text-stark-blue hover:text-white transition flex items-center gap-1"><i
+                                class="fab fa-github"></i> SOURCE REPO</a>
+                        <a href="#" class="text-stark-blue hover:text-white transition flex items-center gap-1">INITIATE
+                            DEMO <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div
+                    class="tech-panel tech-panel-red p-6 relative flex flex-col gap-3 group hover:shadow-[0_0_20px_rgba(255,51,51,0.2)] transition-all">
+                    <span
+                        class="absolute top-2 right-3 text-[10px] font-mono text-stark-brightRed/60">PROJ_04_SYS</span>
+                    <h3 class="font-orbitron font-bold text-lg text-white flex items-center gap-2">
+                        <i class="fas fa-server text-stark-brightRed"></i> Cloud Data Pipeline Core
+                    </h3>
+                    <p class="text-sm text-stark-blue/90 font-mono leading-relaxed flex-grow">
+                        Architected an automated, scalable data extraction and cleaning pipeline deployed on AWS.
+                        Handles millions of records daily, feeding cleaned datasets directly into enterprise Machine
+                        Learning algorithms.
+                    </p>
+                    <div class="flex flex-wrap gap-2 mt-2 mb-4 text-[10px] font-bold font-mono">
+                        <span
+                            class="bg-stark-brightRed/10 text-stark-brightRed px-2 py-1 rounded border border-stark-brightRed/30">AWS
+                            EC2/S3</span>
+                        <span
+                            class="bg-stark-brightRed/10 text-stark-brightRed px-2 py-1 rounded border border-stark-brightRed/30">Docker</span>
+                        <span
+                            class="bg-stark-brightRed/10 text-stark-brightRed px-2 py-1 rounded border border-stark-brightRed/30">PostgreSQL</span>
+                    </div>
+                    <div
+                        class="border-t border-stark-brightRed/30 pt-3 flex justify-between items-center text-xs font-mono">
+                        <a href="#" class="text-stark-blue hover:text-white transition flex items-center gap-1"><i
+                                class="fab fa-github"></i> SOURCE REPO</a>
+                        <a href="#"
+                            class="text-stark-brightRed hover:text-white transition flex items-center gap-1">INITIATE
+                            DEMO <i class="fas fa-external-link-alt"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 5: Career Timeline -->
+        <div class="flex flex-col gap-4 mt-6">
+            <div class="flex items-center gap-4 border-b border-stark-blue/30 pb-2">
+                <i class="fas fa-history text-2xl text-stark-blue"></i>
+                <h2 class="font-orbitron text-xl font-bold text-white tracking-widest">CAREER TIMELINE</h2>
+            </div>
+
+            <div class="tech-panel p-6 sm:p-10">
+                <div class="border-l-2 border-stark-blue/40 ml-4 pl-8 relative flex flex-col gap-10">
+
+                    <!-- Timeline Item 1 -->
+                    <div class="relative">
+                        <div
+                            class="absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-stark-gold border-4 border-stark-cyberBg shadow-[0_0_15px_#ffd700] animate-pulse">
+                        </div>
+                        <span
+                            class="text-stark-gold font-orbitron text-sm font-bold bg-stark-gold/10 px-2 py-1 rounded border border-stark-gold/20 inline-block mb-2">2024
+                            - PRESENT</span>
+                        <h3 class="text-white text-lg font-bold font-orbitron">AI/ML ENGINEER</h3>
+                        <p class="text-xs text-stark-blue/70 tracking-widest uppercase font-mono mt-1 font-bold"><i
+                                class="fas fa-building mr-1"></i> [Current Company / Open Source] | India</p>
+                        <p class="text-sm text-stark-blue/90 font-mono mt-3 leading-relaxed">
+                            Leading the development of generative AI applications and optimizing computer vision models
+                            for deployment. Integrating complex python backends with highly responsive web interfaces.
+                        </p>
+                    </div>
+
+                    <!-- Timeline Item 2 -->
+                    <div class="relative">
+                        <div
+                            class="absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-stark-blue border-4 border-stark-cyberBg shadow-[0_0_10px_#00e5ff]">
+                        </div>
+                        <span
+                            class="text-stark-blue font-orbitron text-sm font-bold bg-stark-blue/10 px-2 py-1 rounded border border-stark-blue/20 inline-block mb-2">2023
+                            - 2024</span>
+                        <h3 class="text-white text-lg font-bold font-orbitron">DATA SCIENCE & ML INTERN</h3>
+                        <p class="text-xs text-stark-blue/70 tracking-widest uppercase font-mono mt-1 font-bold"><i
+                                class="fas fa-building mr-1"></i> [Previous Company] | Remote</p>
+                        <ul class="list-none text-sm text-stark-blue/90 font-mono mt-3 space-y-2">
+                            <li class="flex items-start gap-2"><i class="fas fa-caret-right text-stark-blue mt-1"></i>
+                                Assisted in the data cleaning and preprocessing pipelines for massive datasets (1M+
+                                rows).</li>
+                            <li class="flex items-start gap-2"><i class="fas fa-caret-right text-stark-blue mt-1"></i>
+                                Developed predictive algorithms using scikit-learn that improved resource allocation
+                                efficiency by 15%.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Timeline Item 3 -->
+                    <div class="relative">
+                        <div
+                            class="absolute -left-[41px] top-1 w-5 h-5 rounded-full bg-stark-blue/50 border-4 border-stark-cyberBg">
+                        </div>
+                        <span
+                            class="text-stark-blue/70 font-orbitron text-sm font-bold bg-stark-blue/5 px-2 py-1 rounded border border-stark-blue/10 inline-block mb-2">2020
+                            - 2024</span>
+                        <h3 class="text-white text-lg font-bold font-orbitron">B.TECH - COMPUTER SCIENCE</h3>
+                        <p class="text-xs text-stark-blue/50 tracking-widest uppercase font-mono mt-1 font-bold"><i
+                                class="fas fa-university mr-1"></i> [University Name] | Gwalior</p>
+                        <p class="text-sm text-stark-blue/80 font-mono mt-3 leading-relaxed">
+                            Graduated with honors, specializing in Artificial Intelligence and Machine Learning. Led the
+                            technical team for the annual college hackathon, building a predictive health-care model.
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- SECTION 6: Secure Uplink (Contact) -->
+        <div class="flex flex-col gap-4 mt-6">
+            <div class="flex items-center gap-4 border-b border-stark-blue/30 pb-2">
+                <i class="fas fa-satellite-dish text-2xl text-stark-brightRed animate-pulse"></i>
+                <h2 class="font-orbitron text-xl font-bold text-white tracking-widest">SECURE MESSAGING UPLINK</h2>
+            </div>
+
+            <div class="tech-panel p-6 sm:p-8">
+                <form onsubmit="handleSecureUplink(event)" class="flex flex-col gap-5 font-mono text-sm">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex flex-col gap-2">
+                            <label class="text-stark-blue font-bold tracking-widest text-xs">RECRUITER / SENDER
+                                NAME</label>
+                            <input type="text" id="contact-name" required placeholder="e.g. Nick Fury"
+                                class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-blue focus:shadow-[0_0_10px_rgba(0,229,255,0.3)] p-3 outline-none rounded transition">
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="text-stark-blue font-bold tracking-widest text-xs">RETURN EMAIL</label>
+                            <input type="email" id="contact-email" required placeholder="e.g. nick@shield.gov"
+                                class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-blue focus:shadow-[0_0_10px_rgba(0,229,255,0.3)] p-3 outline-none rounded transition">
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-stark-blue font-bold tracking-widest text-xs">CLEARANCE LEVEL
+                            (SUBJECT)</label>
+                        <select id="contact-subject"
+                            class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-blue focus:shadow-[0_0_10px_rgba(0,229,255,0.3)] p-3 outline-none rounded cursor-pointer transition appearance-none">
+                            <option value="job">Full-Time AI/ML Role</option>
+                            <option value="freelance">Contract / Freelance Build</option>
+                            <option value="collab">Project Collaboration</option>
+                            <option value="other">General Transmission</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <label class="text-stark-blue font-bold tracking-widest text-xs">TRANSMISSION PAYLOAD</label>
+                        <textarea id="contact-message" required rows="5"
+                            placeholder="Enter recruitment parameters or project details here..."
+                            class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-blue focus:shadow-[0_0_10px_rgba(0,229,255,0.3)] p-3 outline-none rounded resize-none transition"></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="tech-panel py-4 px-6 text-md text-stark-gold font-orbitron font-bold uppercase cursor-pointer hover:bg-stark-gold/20 hover:text-white transition tracking-widest flex items-center justify-center gap-3 mt-2 border-stark-gold shadow-[0_0_15px_rgba(255,215,0,0.1)]">
+                        <i class="fas fa-paper-plane"></i> TRANSMIT MESSAGE TO VAIBHAV
+                    </button>
+                </form>
+
+                <div id="uplink-status-box"
+                    class="hidden mt-6 tech-panel p-4 border-emerald-500/50 bg-emerald-950/30 text-emerald-400 flex items-center gap-4">
+                    <i class="fas fa-check-circle text-2xl animate-bounce"></i>
+                    <div>
+                        <p class="font-bold uppercase text-sm font-orbitron tracking-wider">TRANSMISSION DELIVERED</p>
+                        <p class="text-xs font-mono mt-1">Your message payload has been encrypted and routed directly to
+                            Vaibhav's local server.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal for Config -->
+    <div id="edit-modal"
+        class="fixed inset-0 bg-black/80 backdrop-blur z-[100] hidden flex items-center justify-center p-4">
+        <div
+            class="tech-panel max-w-2xl w-full p-6 flex flex-col gap-4 relative border-stark-gold shadow-[0_0_30px_rgba(255,215,0,0.2)]">
+            <button onclick="closeConfig()"
+                class="absolute top-4 right-4 text-stark-blue hover:text-white text-lg cursor-pointer bg-stark-cyberBg w-8 h-8 rounded flex items-center justify-center border border-stark-blue/30">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <h2 class="font-orbitron text-xl font-black text-stark-gold border-b border-stark-blue/20 pb-2">
+                <i class="fas fa-sliders mr-2"></i>DEVELOPER PROFILE OVERRIDE
+            </h2>
+            <p class="text-xs text-stark-blue font-mono">Update the top-level identity module parameters. (Changes
+                reflect instantly in the HUD).</p>
+
+            <form id="portfolio-config-form" onsubmit="saveConfig(event)"
+                class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono mt-2">
+                <div class="flex flex-col gap-1">
+                    <label class="text-stark-blue">DEVELOPER NAME</label>
+                    <input type="text" id="cfg-name"
+                        class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-gold p-2 outline-none rounded">
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="text-stark-blue">PROFESSIONAL TITLE</label>
+                    <input type="text" id="cfg-title"
+                        class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-gold p-2 outline-none rounded">
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="text-stark-blue">LOCATION / BASE</label>
+                    <input type="text" id="cfg-location"
+                        class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-gold p-2 outline-none rounded">
+                </div>
+                <div class="md:col-span-2 flex flex-col gap-1">
+                    <label class="text-stark-blue">DEVELOPER DIRECTIVE (BIO)</label>
+                    <textarea id="cfg-bio" rows="4"
+                        class="bg-stark-cyberBg text-white border border-stark-blue/30 focus:border-stark-gold p-2 outline-none rounded resize-none"></textarea>
+                </div>
+
+                <div class="md:col-span-2 border-t border-stark-blue/20 pt-4 flex gap-3 justify-end mt-2">
+                    <button type="button" onclick="closeConfig()"
+                        class="py-2 px-6 border border-stark-blue/30 text-stark-blue hover:bg-stark-blue/10 hover:text-white transition rounded font-bold">CANCEL</button>
+                    <button type="submit"
+                        class="tech-panel py-2 px-8 bg-stark-gold/20 text-stark-gold hover:text-white hover:bg-stark-gold/40 border-stark-gold font-orbitron font-bold tracking-wider rounded transition">OVERRIDE</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer
+        class="border-t border-stark-blue/30 bg-stark-cyberBg/95 backdrop-blur p-6 z-40 text-center text-xs font-mono text-stark-blue/60 mt-10">
+        <div class="max-w-5xl mx-auto flex flex-col items-center gap-3">
+            <div class="flex gap-4 text-lg">
+                <a href="https://github.com/Vaibhav21C" target="_blank" class="hover:text-white transition"><i
+                        class="fab fa-github"></i></a>
+                <a href="https://www.linkedin.com/in/vaibhav-chourey/" target="_blank"
+                    class="hover:text-white transition"><i class="fab fa-linkedin"></i></a>
+            </div>
+            <p>&copy; 2026 ARCHITECTURE COMPILED. ALL SYSTEMS ONLINE.</p>
+        </div>
+    </footer>
+
+    <!-- Logic Scripts -->
+    <script>
+        // Store developer info (modifiable via modal)
+        let portfolioData = {
+            name: "VAIBHAV CHOUREY",
+            title: "AI/ML ENGINEER",
+            location: "GWALIOR, INDIA",
+            bio: "I am an AI/ML Engineer and Developer who bridges the gap between complex data models and scalable digital architecture. Specializing in Machine Learning pipelines, NLP architectures, and Full-Stack integrations. My objective is to engineer intelligent solutions that optimize performance, automate processes, and build the next generation of smart tech applications."
+        };
+
+        function updateUI() {
+            document.getElementById('profile-name').innerText = portfolioData.name.toUpperCase();
+            document.getElementById('profile-title').innerText = portfolioData.title.toUpperCase();
+            document.getElementById('profile-location').innerText = portfolioData.location.toUpperCase();
+            document.getElementById('profile-bio').innerText = portfolioData.bio;
+        }
+
+        function openConfig() {
+            playBeep(900, 0.1, 'triangle');
+            document.getElementById('cfg-name').value = portfolioData.name;
+            document.getElementById('cfg-title').value = portfolioData.title;
+            document.getElementById('cfg-location').value = portfolioData.location;
+            document.getElementById('cfg-bio').value = portfolioData.bio;
+            document.getElementById('edit-modal').classList.remove('hidden');
+        }
+
+        function closeConfig() {
+            playBeep(600, 0.1);
+            document.getElementById('edit-modal').classList.add('hidden');
+        }
+
+        function saveConfig(e) {
+            e.preventDefault();
+            playBeep(1500, 0.2, 'sine');
+            portfolioData.name = document.getElementById('cfg-name').value;
+            portfolioData.title = document.getElementById('cfg-title').value;
+            portfolioData.location = document.getElementById('cfg-location').value;
+            portfolioData.bio = document.getElementById('cfg-bio').value;
+
+            updateUI();
+            closeConfig();
+
+            speakText(`Identity profile overridden successfully. Welcome back, ${portfolioData.name}.`);
+        }
+
+        function speakText(text) {
+            document.getElementById('jarvis-speech-text').innerText = `"${text}"`;
+
+            if (isMuted) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                const voices = window.speechSynthesis.getVoices();
+                let chosenVoice = voices.find(voice => voice.lang.includes('en-GB') || voice.name.toLowerCase().includes('google uk'));
+                if (!chosenVoice) {
+                    chosenVoice = voices.find(voice => voice.lang.includes('en'));
+                }
+                if (chosenVoice) {
+                    utterance.voice = chosenVoice;
+                }
+                utterance.pitch = 0.95;
+                utterance.rate = 1.05;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function speakJarvisText() {
+            const txt = document.getElementById('jarvis-speech-text').innerText.replace(/"/g, '');
+            speakText(txt);
+        }
+
+        let powerGrid = { frontend: 45, backend: 35, db: 20 };
+
+        function routePower(system, val) {
+            val = parseInt(val);
+            powerGrid[system] = val;
+            playBeep(300 + (val * 10), 0.05, 'sawtooth', 0.05);
+
+            let sum = powerGrid.frontend + powerGrid.backend + powerGrid.db;
+            if (sum !== 100) {
+                const diff = 100 - sum;
+                const systemsToAdj = Object.keys(powerGrid).filter(k => k !== system);
+                systemsToAdj.forEach(sys => {
+                    powerGrid[sys] = Math.max(0, powerGrid[sys] + Math.round(diff / systemsToAdj.length));
+                });
+            }
+
+            document.getElementById('slider-frontend').value = powerGrid.frontend;
+            document.getElementById('slider-backend').value = powerGrid.backend;
+            document.getElementById('slider-db').value = powerGrid.db;
+
+            document.getElementById('frontend-val').innerText = `${powerGrid.frontend}%`;
+            document.getElementById('backend-val').innerText = `${powerGrid.backend}%`;
+            document.getElementById('db-val').innerText = `${powerGrid.db}%`;
+        }
+
+        function handleSecureUplink(e) {
+            e.preventDefault();
+            playBeep(2000, 0.4, 'sine');
+            playUplinkHum();
+
+            const name = document.getElementById('contact-name').value;
+            const sub = document.getElementById('contact-subject').value;
+
+            document.getElementById('uplink-status-box').classList.remove('hidden');
+
+            let msgText = `Message intercepted successfully.`;
+            if (sub === 'job') {
+                msgText = `AI Engineering opportunity received. Parsing contract details and alerting Vaibhav immediately, ${name}.`;
+            } else if (sub === 'collab') {
+                msgText = `Collaboration protocol initialized. I have filed the request in the priority queue.`;
+            } else {
+                msgText = `Transmission routed. Vaibhav will review your inquiry shortly.`;
+            }
+
+            speakText(msgText);
+            e.target.reset();
+        }
+    </script>
+
+    <!-- Canvas Arc Reactor -->
+    <script>
+        const canvas = document.getElementById('reactor-canvas');
+        const ctx = canvas.getContext('2d');
+        let angle = 0;
+
+        let mouseX = 120;
+        let mouseY = 120;
+        let isHovered = false;
+
+        document.getElementById('reactor-container').addEventListener('mousemove', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            // Scale mouse coordinates based on internal canvas resolution vs displayed size
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            mouseX = (e.clientX - rect.left) * scaleX;
+            mouseY = (e.clientY - rect.top) * scaleY;
+            isHovered = true;
+        });
+
+        document.getElementById('reactor-container').addEventListener('mouseleave', () => {
+            mouseX = 120;
+            mouseY = 120;
+            isHovered = false;
+        });
+
+        function drawReactor() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const cx = canvas.width / 2;
+            const cy = canvas.height / 2;
+
+            // Core Glow
+            const radGlow = ctx.createRadialGradient(cx, cy, 20, cx, cy, 110);
+            radGlow.addColorStop(0, 'rgba(0, 229, 255, 0.2)');
+            radGlow.addColorStop(0.5, 'rgba(0, 229, 255, 0.05)');
+            radGlow.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = radGlow;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 110, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Outer segmented ring
+            ctx.strokeStyle = '#00e5ff';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 3; i++) {
+                ctx.beginPath();
+                const start = angle + (i * Math.PI * 2) / 3;
+                const end = start + Math.PI / 2;
+                ctx.arc(cx, cy, 105, start, end);
+                ctx.stroke();
+            }
+
+            // Inner tick marks
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.4)';
+            ctx.lineWidth = 1.5;
+            for (let i = 0; i < 36; i++) {
+                const tickAngle = (i * Math.PI * 2) / 36;
+                const x1 = cx + Math.cos(tickAngle) * 95;
+                const y1 = cy + Math.sin(tickAngle) * 95;
+                const x2 = cx + Math.cos(tickAngle) * 102;
+                const y2 = cy + Math.sin(tickAngle) * 102;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+            }
+
+            // Gold Coils
+            ctx.strokeStyle = '#ffd700';
+            ctx.lineWidth = 5;
+            for (let i = 0; i < 12; i++) {
+                const coilAngle = -angle * 0.5 + (i * Math.PI * 2) / 12;
+                const x1 = cx + Math.cos(coilAngle) * 70;
+                const y1 = cy + Math.sin(coilAngle) * 70;
+                const x2 = cx + Math.cos(coilAngle) * 82;
+                const y2 = cy + Math.sin(coilAngle) * 82;
+
+                ctx.shadowColor = '#ffd700';
+                ctx.shadowBlur = isHovered ? 15 : 5;
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Inner Ring
+            ctx.strokeStyle = 'rgba(0, 229, 255, 0.6)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 55, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Targeting Crosshairs
+            if (isHovered) {
+                ctx.strokeStyle = 'rgba(255, 51, 51, 0.7)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(20, mouseY);
+                ctx.lineTo(220, mouseY);
+                ctx.moveTo(mouseX, 20);
+                ctx.lineTo(mouseX, 220);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(mouseX, mouseY, 10, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Center Core
+            ctx.strokeStyle = '#00e5ff';
+            ctx.lineWidth = 4;
+            ctx.shadowColor = '#00e5ff';
+            ctx.shadowBlur = isHovered ? 20 : 8;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 35, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(0, 229, 255, 0.1)';
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            angle += 0.01;
+            requestAnimationFrame(drawReactor);
+        }
+
+        window.onload = function () {
+            updateUI();
+            drawReactor();
+
+            // Initial AI Greeting after a slight delay
+            setTimeout(() => {
+                speakText("Developer uplink established. All AI/ML portfolio systems are online and awaiting interaction.");
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>
