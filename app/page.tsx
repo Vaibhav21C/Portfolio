@@ -332,11 +332,11 @@ export default function Portfolio() {
         }
 
         .scroll-ticker {
-          position: absolute; bottom: 32px; left: 50%;
-          transform: translateX(-50%);
+          position: absolute; bottom: 32px; left: 0;
           display: flex; align-items: center; gap: 12px;
           overflow: hidden; white-space: nowrap; opacity: 0;
           width: 100%;
+          transform: translateY(20px);
         }
         .ticker-inner {
           font-family: var(--font-mono); font-size: 0.65rem;
@@ -781,8 +781,8 @@ export default function Portfolio() {
               <div className="project-chips">
                 <span className="chip">Scikit-Learn</span>
                 <span className="chip">Pandas</span>
-                <span className="chip">NumPy</span>
-                <span className="chip">Flask</span>
+                <span className="chip">Supabase</span>
+                <span className="chip">FastAPI</span>
               </div>
             </div>
           </div>
@@ -798,7 +798,7 @@ export default function Portfolio() {
               <div className="project-chips">
                 <span className="chip">Anomaly Detection</span>
                 <span className="chip">Data Fusion</span>
-                <span className="chip">NumPy</span>
+                <span className="chip">OpenCV</span>
                 <span className="chip">Python</span>
               </div>
             </div>
@@ -813,10 +813,10 @@ export default function Portfolio() {
               <div className="project-title">LifeLink – Emergency Response</div>
               <p className="project-desc">Real-time road accident detection using a computer vision pipeline with automated emergency alert triggering. Engineered a robust backend to process visual data and integrate with frontend dashboards for rapid emergency response.</p>
               <div className="project-chips">
-                <span className="chip">OpenCV</span>
+                <span className="chip">YOLOv8</span>
                 <span className="chip">Python</span>
-                <span className="chip">Flask</span>
-                <span className="chip">MySQL</span>
+                <span className="chip">FastAPI</span>
+                <span className="chip">Supabase</span>
               </div>
             </div>
           </div>
